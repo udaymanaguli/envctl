@@ -29,6 +29,8 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: golangci/golangci-lint-action@v6
+        with:
+          args: --timeout=5m
 
   helm:
     runs-on: ubuntu-latest
