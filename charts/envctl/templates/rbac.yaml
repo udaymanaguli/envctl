@@ -1,0 +1,57 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "envctl.fullname" . }}
+  labels:
+    {{- include "envctl.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [platform.envctl.io]
+    resources: [devenvironments]
+    verbs: [get, list, watch, update, patch, delete]
+  - apiGroups: [platform.envctl.io]
+    resources: [devenvironments/status]
+    verbs: [get, update, patch]
+  - apiGroups: [platform.envctl.io]
+    resources: [devenvironments/finalizers]
+    verbs: [update]
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [resourcequotas, limitranges, serviceaccounts]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [rolebindings]
+    verbs: [get, list, watch, create, update, patch, delete]
+  # Allows binding the built-in "admin" ClusterRole without holding all of its permissions.
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [clusterroles]
+    resourceNames: [admin]
+    verbs: [bind]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "envctl.fullname" . }}
+  labels:
+    {{- include "envctl.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "envctl.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "envctl.fullname" . }}
+    namespace: {{ .Release.Namespace }}

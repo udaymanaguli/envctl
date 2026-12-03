@@ -1,0 +1,8 @@
+apiVersion: platform.envctl.io/v1alpha1
+kind: DevEnvironment
+metadata:
+  name: demo
+spec:
+  owner: alice@example.com
+  size: small
+  ttl: 2h

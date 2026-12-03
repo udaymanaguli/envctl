@@ -1,0 +1,27 @@
+image:
+  repository: ghcr.io/udaymanaguli/envctl
+  tag: ""            # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+leaderElect: false   # set true when replicaCount > 1
+argoNamespace: argocd
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+metrics:
+  port: 8080
+
+serviceMonitor:
+  enabled: false
+  labels: {}         # e.g. release: kube-prometheus-stack
+
+prometheusRule:
+  enabled: false
+  labels: {}

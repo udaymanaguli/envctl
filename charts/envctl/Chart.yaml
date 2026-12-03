@@ -1,0 +1,6 @@
+apiVersion: v2
+name: envctl
+description: Kubernetes controller that provisions self-service dev environments with TTL cleanup
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

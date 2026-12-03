@@ -1,0 +1,48 @@
+{{- if .Values.prometheusRule.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "envctl.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "envctl.labels" . | nindent 4 }}
+    {{- with .Values.prometheusRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: envctl
+      rules:
+        - alert: EnvctlReconcileErrors
+          expr: increase(envctl_reconcile_errors_total[10m]) > 5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: envctl is failing to reconcile environments
+            description: More than 5 reconcile errors in 10 minutes. Check the controller logs.
+        - alert: EnvctlEnvironmentFailed
+          expr: envctl_environments{phase="Failed"} > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: One or more environments are stuck in Failed
+            description: Run `kubectl get devenv` and inspect status.conditions for the reason.
+        - alert: EnvctlEnvironmentStuckTerminating
+          expr: envctl_environments{phase="Terminating"} > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: An environment has been terminating for over 15 minutes
+            description: Namespace deletion may be blocked by a finalizer in the environment.
+        - alert: EnvctlControllerDown
+          expr: absent(envctl_environments)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: envctl controller metrics are missing
+            description: The controller is down or not being scraped.
+{{- end }}

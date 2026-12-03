@@ -1,0 +1,26 @@
+# Argo CD Application that deploys the envctl controller from this repo (GitOps for the controller itself).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: envctl
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/udaymanaguli/envctl
+    targetRevision: main
+    path: charts/envctl
+    helm:
+      valuesObject:
+        image:
+          tag: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: envctl-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

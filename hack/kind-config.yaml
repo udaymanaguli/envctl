@@ -1,0 +1,11 @@
+# NetworkPolicies are only enforced by a CNI that supports them, so the default
+# kindnet CNI is disabled and Calico is installed by hack/setup.sh instead.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: envctl
+networking:
+  disableDefaultCNI: true
+  podSubnet: 192.168.0.0/16
+nodes:
+  - role: control-plane
+  - role: worker
