@@ -1,4 +1,4 @@
-# envctl
+# Kubernetes Dev Environment Controller
 
 Self-service Kubernetes dev environments. A Go controller and CLI turn a `DevEnvironment` resource into a quota-limited namespace with ingress controls and an owner. The controller deletes the namespace when the environment's TTL expires.
 

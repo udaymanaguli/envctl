@@ -17,7 +17,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	platformv1 "github.com/udaymanaguli/envctl/api/v1alpha1"
+	platformv1 "github.com/udaymanaguli/k8s-dev-environment-controller/api/v1alpha1"
 )
 
 func newTestReconciler(t *testing.T, objs ...client.Object) (*DevEnvironmentReconciler, client.Client) {

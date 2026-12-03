@@ -12,8 +12,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
-	platformv1 "github.com/udaymanaguli/envctl/api/v1alpha1"
-	"github.com/udaymanaguli/envctl/internal/controller"
+	platformv1 "github.com/udaymanaguli/k8s-dev-environment-controller/api/v1alpha1"
+	"github.com/udaymanaguli/k8s-dev-environment-controller/internal/controller"
 )
 
 var (

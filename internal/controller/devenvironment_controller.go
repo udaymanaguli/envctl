@@ -21,7 +21,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/log"
 
-	platformv1 "github.com/udaymanaguli/envctl/api/v1alpha1"
+	platformv1 "github.com/udaymanaguli/k8s-dev-environment-controller/api/v1alpha1"
 )
 
 const (

@@ -60,7 +60,7 @@ jobs:
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository_owner }}/envctl
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}

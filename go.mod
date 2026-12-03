@@ -1,4 +1,4 @@
-module github.com/udaymanaguli/envctl
+module github.com/udaymanaguli/k8s-dev-environment-controller
 
 go 1.22.0
 
