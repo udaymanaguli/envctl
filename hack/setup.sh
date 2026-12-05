@@ -26,14 +26,14 @@ if [[ "${WITH_ARGO:-0}" == "1" ]]; then
   kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
 fi
 
-HELM_EXTRA=()
+HELM_ARGS=(--kube-context kind-envctl)
 if [[ "${WITH_MONITORING:-0}" == "1" ]]; then
   echo "==> Installing kube-prometheus-stack"
   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null
   helm repo update >/dev/null
   helm --kube-context kind-envctl upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
     --namespace monitoring --create-namespace --wait
-  HELM_EXTRA+=(--set serviceMonitor.enabled=true --set prometheusRule.enabled=true
+  HELM_ARGS+=(--set serviceMonitor.enabled=true --set prometheusRule.enabled=true
                --set serviceMonitor.labels.release=kube-prometheus-stack
                --set prometheusRule.labels.release=kube-prometheus-stack)
 fi
@@ -45,9 +45,9 @@ kind load docker-image "${IMG}" --name envctl
 echo "==> Installing envctl chart"
 REPO="${IMG%:*}"
 TAG="${IMG##*:}"
-helm --kube-context kind-envctl upgrade --install envctl charts/envctl \
+helm upgrade --install envctl charts/envctl \
   --namespace envctl-system --create-namespace \
   --set image.repository="${REPO}" --set image.tag="${TAG}" --set image.pullPolicy=Never \
-  "${HELM_EXTRA[@]}" --wait
+  "${HELM_ARGS[@]}" --wait
 
 echo "==> Done. Try: go run ./cmd/envctl create --name demo --ttl 30m"

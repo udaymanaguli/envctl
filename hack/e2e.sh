@@ -11,8 +11,10 @@ export KUBECONFIG="$E2E_KUBECONFIG"
 
 NAME="e2e-$RANDOM"
 NS="env-${NAME}"
+PROBE="${NAME}-probe"
 
 cleanup() {
+  kubectl -n default delete pod "${PROBE}" --ignore-not-found --wait=false >/dev/null 2>&1 || true
   kubectl delete devenv "${NAME}" --ignore-not-found --wait=false >/dev/null 2>&1 || true
   rm -f "$E2E_KUBECONFIG"
 }
@@ -29,15 +31,29 @@ kubectl -n "${NS}" get networkpolicy default-deny-ingress >/dev/null
 kubectl -n "${NS}" get rolebinding envctl-owner-admin >/dev/null
 [[ "$(kubectl get devenv "${NAME}" -o jsonpath='{.status.phase}')" == "Ready" ]]
 
-echo "==> verify default-deny blocks cross-namespace traffic"
+echo "==> verify same-namespace access and cross-namespace ingress denial"
 kubectl -n "${NS}" run web --image=nginx:1.27 --restart=Never --port=80 >/dev/null
 kubectl -n "${NS}" wait --for=condition=Ready pod/web --timeout=120s >/dev/null
 IP="$(kubectl -n "${NS}" get pod web -o jsonpath='{.status.podIP}')"
-if kubectl -n default run probe --rm -i --restart=Never --image=busybox:1.36 --timeout=60s -- \
-     wget -qO- -T 5 "http://${IP}" >/dev/null 2>&1; then
-  echo "FAIL: traffic from another namespace was allowed"; exit 1
-fi
-echo "ok: cross-namespace traffic blocked"
+test -n "${IP}"
+
+for namespace in "${NS}" default; do
+  kubectl -n "${namespace}" run "${PROBE}" --image=busybox:1.36 --restart=Never -- sleep 300
+  kubectl -n "${namespace}" wait --for=condition=Ready "pod/${PROBE}" --timeout=120s
+done
+
+# Confirm the server responds before interpreting a failed cross-namespace request.
+kubectl -n "${NS}" exec "${PROBE}" -- wget -qO- -T 10 "http://${IP}" >/dev/null
+# Return the remote result as text so a kubectl exec failure aborts the test.
+result="$(kubectl -n default exec "${PROBE}" -- sh -c '
+  if wget -qO- -T 5 "$1" >/dev/null; then
+    echo reachable
+  else
+    echo blocked
+  fi
+' sh "http://${IP}")"
+[[ "${result}" == blocked ]] || { echo "FAIL: expected blocked, got ${result}"; exit 1; }
+echo "ok: same-namespace traffic allowed, cross-namespace traffic blocked"
 
 echo "==> delete and wait for namespace removal"
 go run ./cmd/envctl delete --name "${NAME}"
